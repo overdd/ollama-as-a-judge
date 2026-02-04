@@ -87,4 +87,26 @@ export class OllamaService {
 
     return JSON.parse(response.message.content);
   }
+
+async evaluate(criteria: string, input: string, output: string) {
+  const prompt = `
+    You are a specialized QA Auditor.
+    Critique the following output based ONLY on these criteria: ${criteria}
+    
+    User Input: "${input}"
+    Model Output: "${output}"
+
+    Score the answer on a scale from 1 to 10.
+    Return strictly JSON: {"score": number, "passed": boolean, "reason": "string"}
+  `;
+
+  const response = await this.ollama.chat({
+    model: this.model,
+    messages: [{ role: 'user', content: prompt }],
+    format: 'json',
+    options: { temperature: 0 }
+  });
+
+  return JSON.parse(response.message.content);
+}
 }
